@@ -94,6 +94,69 @@ test("EXP-S3: error responses never echo input or leak a stack", async () => {
   assert.ok(!text.includes("node_modules"));
 });
 
+async function seed() {
+  await postExpense(app.base, valid({ date: "2025-03-01", category: "Food", description: "Lunch" }));
+  await postExpense(app.base, valid({ date: "2025-03-10", category: "Travel", description: "Train" }));
+  await postExpense(app.base, valid({ date: "2025-03-10", category: "food", description: "Dinner" }));
+  await postExpense(app.base, valid({ date: "2025-03-20", category: "Rent", description: "Food allowance" }));
+}
+const q = async (qs) => fetch(`${app.base}/expenses${qs}`);
+
+test("EXP-S1: filters via query string, ordering stays newest first", async () => {
+  await seed();
+  assert.deepEqual((await (await q("?startDate=2025-03-10&endDate=2025-03-20")).json()).expenses.map((e) => e.id), [4, 3, 2]);
+  assert.deepEqual((await (await q("?category=FOOD")).json()).expenses.map((e) => e.id), [3, 1]);
+  assert.deepEqual((await (await q("?q=food")).json()).expenses.map((e) => e.id), [4, 3, 1]);
+  assert.deepEqual((await (await q("?category=food&q=dinner&startDate=2025-03-01&endDate=2025-03-31")).json()).expenses.map((e) => e.id), [3]);
+});
+
+test("EXP-S1: filter values are URL-decoded and empty params behave as absent", async () => {
+  await seed();
+  assert.equal((await (await q("?q=train%20")).json()).expenses.length, 1);
+  assert.equal((await (await q("?startDate=&endDate=&category=&q=")).json()).expenses.length, 4);
+});
+
+test("EXP-S1: no matches returns 200 with an empty list and no totalCents yet", async () => {
+  await seed();
+  const res = await q("?category=nothing");
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { expenses: [] });
+  const all = await (await q("")).json();
+  assert.equal("totalCents" in all, false);
+});
+
+test("EXP-S1: invalid dates return 400 fieldErrors on the right key", async () => {
+  const s = await q("?startDate=2025-02-30");
+  assert.equal(s.status, 400);
+  assert.deepEqual(await s.json(), { fieldErrors: { startDate: "Enter a valid date as YYYY-MM-DD." } });
+  const e = await q("?endDate=abc");
+  assert.deepEqual(await e.json(), { fieldErrors: { endDate: "Enter a valid date as YYYY-MM-DD." } });
+});
+
+test("EXP-S1: start after end is 400 on endDate; equal start and end is valid", async () => {
+  const bad = await q("?startDate=2025-03-10&endDate=2025-03-01");
+  assert.equal(bad.status, 400);
+  assert.deepEqual(await bad.json(), { fieldErrors: { endDate: "End date must not be before start date." } });
+  assert.equal((await q("?startDate=2025-03-10&endDate=2025-03-10")).status, 200);
+});
+
+test("EXP-S1: a repeated parameter is 400 Invalid query parameters.", async () => {
+  const res = await q("?category=a&category=b");
+  assert.equal(res.status, 400);
+  assert.deepEqual(await res.json(), { error: "Invalid query parameters." });
+  assert.equal((await q("?q=a&q=b")).status, 400);
+  assert.equal((await q("?startDate=2025-03-01&startDate=2025-03-02")).status, 400);
+  // Express 5's default query parser keeps "q[x]" as a literal key, so it is not the q filter.
+  assert.equal((await q("?q[x]=1")).status, 200);
+});
+
+test("EXP-S1: a corrupt data file returns the fixed 500 on a filtered request", async () => {
+  fs.writeFileSync(tmp.dataFile, "{broken");
+  const res = await q("?category=food");
+  assert.equal(res.status, 500);
+  assert.deepEqual(await res.json(), { error: "Data file is unreadable. Fix or restore it, then try again." });
+});
+
 test("zero amount is rejected", async () => {
   const res = await postExpense(app.base, valid({ amount: "0" }));
   assert.equal(res.status, 400);

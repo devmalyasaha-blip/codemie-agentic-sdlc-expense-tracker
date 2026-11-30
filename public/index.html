@@ -36,7 +36,33 @@
       <button id="add-btn" type="submit" disabled>Add expense</button>
     </form>
 
+    <form id="filter-form" novalidate>
+      <div class="field">
+        <label for="filter-start">From</label>
+        <input id="filter-start" name="startDate" type="date">
+        <p class="field-error" id="filter-start-error" hidden></p>
+      </div>
+      <div class="field">
+        <label for="filter-end">To</label>
+        <input id="filter-end" name="endDate" type="date">
+        <p class="field-error" id="filter-end-error" hidden></p>
+      </div>
+      <div class="field">
+        <label for="filter-category">Category</label>
+        <input id="filter-category" name="category" type="text" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="filter-q">Search</label>
+        <input id="filter-q" name="q" type="text" autocomplete="off">
+      </div>
+      <div class="filter-actions">
+        <button id="filter-apply" type="submit">Apply</button>
+        <button id="filter-clear" type="button" class="secondary">Clear</button>
+      </div>
+    </form>
+
     <p id="status" aria-live="polite">Loading&hellip;</p>
+    <button id="clear-filters-link" type="button" class="link" hidden>Clear filters</button>
 
     <table id="expense-table" hidden>
       <thead>

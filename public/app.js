@@ -9,6 +9,21 @@ const statusEl = document.getElementById("status");
 const table = document.getElementById("expense-table");
 const listEl = document.getElementById("expense-list");
 
+// P3-T4: the applied filter state. Declared up here so every function below can rely on it.
+const filterForm = document.getElementById("filter-form");
+const clearFiltersLink = document.getElementById("clear-filters-link");
+const FILTER_INPUTS = {
+  startDate: "filter-start",
+  endDate: "filter-end",
+  category: "filter-category",
+  q: "filter-q",
+};
+let appliedFilters = { startDate: "", endDate: "", category: "", q: "" };
+
+function hasActiveFilters() {
+  return Object.values(appliedFilters).some((v) => v.trim() !== "");
+}
+
 function showError(text) {
   banner.textContent = text;
   banner.hidden = false;
@@ -33,13 +48,64 @@ function renderRows(expenses) {
     });
     listEl.appendChild(tr);
   }
+  clearFiltersLink.hidden = true;
   if (expenses.length === 0) {
     table.hidden = true;
-    statusEl.textContent = "No expenses yet. Add your first expense above.";
+    if (hasActiveFilters()) {
+      // State C: filters match nothing.
+      statusEl.textContent = "No expenses match your filters.";
+      clearFiltersLink.hidden = false;
+    } else {
+      // State B: the tracker is empty.
+      statusEl.textContent = "No expenses yet. Add your first expense above.";
+    }
   } else {
     table.hidden = false;
     statusEl.textContent = "";
   }
+}
+
+function readFilterInputs() {
+  const out = {};
+  for (const [key, id] of Object.entries(FILTER_INPUTS)) out[key] = document.getElementById(id).value.trim();
+  return out;
+}
+
+function clearFilterErrors() {
+  for (const id of ["filter-start", "filter-end"]) {
+    const input = document.getElementById(id);
+    const msg = document.getElementById(`${id}-error`);
+    msg.textContent = "";
+    msg.hidden = true;
+    input.removeAttribute("aria-invalid");
+    input.removeAttribute("aria-describedby");
+  }
+}
+
+// State E: show filter errors under From / To; the list stays as the last successful view.
+function showFilterErrors(fieldErrors) {
+  let first = null;
+  for (const [key, id] of [["startDate", "filter-start"], ["endDate", "filter-end"]]) {
+    if (typeof fieldErrors[key] !== "string") continue;
+    const input = document.getElementById(id);
+    const msg = document.getElementById(`${id}-error`);
+    msg.textContent = fieldErrors[key];
+    msg.hidden = false;
+    input.setAttribute("aria-invalid", "true");
+    input.setAttribute("aria-describedby", `${id}-error`);
+    if (!first) first = input;
+  }
+  if (first) first.focus();
+}
+
+// Empty and whitespace-only values are omitted from the request.
+function listUrl(filters) {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) {
+    if (value.trim() !== "") params.set(key, value.trim());
+  }
+  const qs = params.toString();
+  return qs ? `/expenses?${qs}` : "/expenses";
 }
 
 // P2-T5: per-field errors. Field order is also the focus order.
@@ -89,15 +155,21 @@ function errorText(body) {
   return body && typeof body.error === "string" ? body.error : FALLBACK_ERROR;
 }
 
-async function loadList() {
+// Loads the list for a filter state. The state is adopted only when the request succeeds, so a rejected
+// filter (state E) leaves the last successful view and the applied filters untouched.
+async function loadList(filters = appliedFilters) {
   try {
-    const res = await fetch("/expenses");
+    const res = await fetch(listUrl(filters));
     if (!res.ok) {
-      showError(errorText(await readBody(res)));
+      const body = await readBody(res);
+      if (res.status === 400 && body && body.fieldErrors) showFilterErrors(body.fieldErrors);
+      else showError(errorText(body));
       return false;
     }
     const data = await res.json();
     clearError();
+    clearFilterErrors();
+    appliedFilters = { ...filters };
     renderRows(data.expenses);
     return true;
   } catch {
@@ -105,6 +177,23 @@ async function loadList() {
     return false;
   }
 }
+
+filterForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  clearError();
+  clearFilterErrors();
+  await loadList(readFilterInputs());
+});
+
+function clearFilters() {
+  for (const id of Object.values(FILTER_INPUTS)) document.getElementById(id).value = "";
+  clearError();
+  clearFilterErrors();
+  return loadList({ startDate: "", endDate: "", category: "", q: "" });
+}
+
+document.getElementById("filter-clear").addEventListener("click", clearFilters);
+clearFiltersLink.addEventListener("click", clearFilters);
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();

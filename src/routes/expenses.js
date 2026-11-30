@@ -1,9 +1,11 @@
 "use strict";
 
 const express = require("express");
-const { validateNewExpense } = require("../validation");
-const { sortNewestFirst } = require("../filter");
+const { validateNewExpense, validateFilters } = require("../validation");
+const { sortNewestFirst, filterExpenses } = require("../filter");
 const { MESSAGES } = require("../config");
+
+const FILTER_KEYS = ["startDate", "endDate", "category", "q"];
 
 function expensesRouter(store) {
   const router = express.Router();
@@ -25,8 +27,22 @@ function expensesRouter(store) {
 
   router.get("/", async (req, res, next) => {
     try {
+      // P3-T2: build a new object from req.query; never write to req.query (read-only in Express 5).
+      const raw = {};
+      for (const key of FILTER_KEYS) {
+        const value = req.query[key];
+        if (value === undefined) continue;
+        if (typeof value !== "string") {
+          // A repeated parameter arrives as an array or object.
+          return res.status(400).json({ error: MESSAGES.badQuery });
+        }
+        raw[key] = value;
+      }
+      const result = validateFilters(raw);
+      if (!result.ok) return res.status(400).json({ fieldErrors: result.fieldErrors });
+
       const all = await store.list();
-      return res.json({ expenses: sortNewestFirst(all) });
+      return res.json({ expenses: sortNewestFirst(filterExpenses(all, result.filters)) });
     } catch (err) {
       return next(err);
     }

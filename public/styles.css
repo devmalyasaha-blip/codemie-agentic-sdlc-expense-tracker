@@ -13,5 +13,9 @@ table { width: 100%; border-collapse: collapse; background: #fff; border-radius:
 th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #e6e9ee; }
 th.num, td.num { text-align: right; }
 #status { color: #566274; }
+#filter-form { background: #fff; padding: 16px; border-radius: 8px; margin-bottom: 16px; }
+.filter-actions { display: flex; gap: 8px; align-items: end; }
+button.secondary { background: #e3e8ef; color: #1c2430; }
+button.link { background: none; color: #1d5fd1; padding: 0; text-decoration: underline; margin-bottom: 12px; }
 .field-error { color: #9a1c1c; font-size: 0.82rem; margin: 0; }
 input[aria-invalid="true"] { border-color: #c0392b; }

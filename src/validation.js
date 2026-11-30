@@ -86,4 +86,32 @@ function validateNewExpense(body) {
   };
 }
 
-module.exports = { parseAmountToCents, isValidCalendarDate, validateNewExpense };
+// P3-T2: validates and normalises the GET /expenses filters.
+// raw: { startDate, endDate, category, q } as strings (or undefined). Returns
+// { ok:true, filters } or { ok:false, fieldErrors } with keys startDate and/or endDate only.
+function validateFilters(raw) {
+  const fieldErrors = {};
+  const startDate = typeof raw.startDate === "string" ? raw.startDate.trim() : "";
+  const endDate = typeof raw.endDate === "string" ? raw.endDate.trim() : "";
+
+  if (startDate !== "" && !isValidCalendarDate(startDate)) fieldErrors.startDate = MESSAGES.filterDateInvalid;
+  if (endDate !== "" && !isValidCalendarDate(endDate)) fieldErrors.endDate = MESSAGES.filterDateInvalid;
+
+  // Same-format dates compare correctly as strings; only check the order when both are valid.
+  if (!fieldErrors.startDate && !fieldErrors.endDate && startDate !== "" && endDate !== "" && startDate > endDate) {
+    fieldErrors.endDate = MESSAGES.endBeforeStart;
+  }
+
+  if (Object.keys(fieldErrors).length > 0) return { ok: false, fieldErrors };
+  return {
+    ok: true,
+    filters: {
+      startDate,
+      endDate,
+      category: typeof raw.category === "string" ? raw.category.trim() : "",
+      q: typeof raw.q === "string" ? raw.q.trim() : "",
+    },
+  };
+}
+
+module.exports = { parseAmountToCents, isValidCalendarDate, validateNewExpense, validateFilters };
