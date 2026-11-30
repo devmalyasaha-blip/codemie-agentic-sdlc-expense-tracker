@@ -8,6 +8,9 @@
 - @expense-tracker-dev-brief-assistant
 - @expense-tracker-code-review-assistant
 - @expense-tracker-pr-assistant
+- @expense-tracker-test-assistant
+- @expense-tracker-deploy-assistant
+- @expense-tracker-docs-assistant
 
 ## Tracking tools
 Jira and Confluence are NOT connected. Markdown files stand in for them (group: mm-learning-group-1):

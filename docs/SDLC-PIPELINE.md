@@ -19,9 +19,9 @@ Claude Code (codemie-claude) is the runtime orchestrator. It calls CodeMie assis
 | Development | Claude Code CLI via CodeMie (human runs the prompts) | n/a |
 | Code review | @expense-tracker-code-review-assistant | exists |
 | PR | @expense-tracker-pr-assistant | exists |
-| Test (Gherkin + Playwright) | @expense-tracker-test-assistant | to create |
-| Build + local deploy | @expense-tracker-deploy-assistant | to create |
-| Documentation | @expense-tracker-docs-assistant | to create |
+| Test (Gherkin + Playwright) | @expense-tracker-test-assistant | exists (v3, ID e144210b-40c0-4122-a6ed-80a98ce786e3), tested 17/17 |
+| Build + local deploy | @expense-tracker-deploy-assistant | exists (v3, ID dbeab9c7-8f3b-4aab-b9a0-e78d806941f6), tested 17/17 |
+| Documentation | @expense-tracker-docs-assistant | exists (v2, ID 426938d5-4d19-4381-aebd-f728e32245ce), tested 16/16 |
 
 ## Tracking tools (Jira and Confluence are NOT connected)
 Markdown files stand in for both. Each file names the group `mm-learning-group-1` in its header.
