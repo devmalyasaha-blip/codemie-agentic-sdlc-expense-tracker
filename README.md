@@ -35,6 +35,16 @@ npm run test:e2e    # Playwright browser tests
 
 The browser tests start their own copy of the server on a free port with a temporary data file, so your real data file is never touched.
 
+## Build and deploy locally (Windows)
+
+```sh
+npm run build    # runs the tests, then creates dist/app (runtime files + production dependencies only)
+powershell -ExecutionPolicy Bypass -File scripts/build/deploy-local.ps1
+powershell -ExecutionPolicy Bypass -File scripts/build/stop-local.ps1
+```
+
+The deploy copies the build into `C:\expense-tracker-local\releases\<timestamp>`, keeps your data in `C:\expense-tracker-local\data` (never overwritten), starts the app and runs smoke checks. To roll back, pass `-Release <older folder name>`. Details: [docs/confluence/deployment-notes.md](docs/confluence/deployment-notes.md). Documentation index: [docs/confluence/index.md](docs/confluence/index.md).
+
 ## Features
 
 - Add an expense (amount, date, category, optional description) with per-field error messages.
