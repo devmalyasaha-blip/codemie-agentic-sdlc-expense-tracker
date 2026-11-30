@@ -3,12 +3,18 @@
   "version": "0.1.0",
   "private": true,
   "description": "Personal Expense Tracker",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node src/server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "test:e2e": "playwright test -c e2e/playwright.config.js"
   },
   "dependencies": {
     "express": "^5"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1"
   }
 }

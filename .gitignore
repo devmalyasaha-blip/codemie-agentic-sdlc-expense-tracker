@@ -11,6 +11,12 @@ data/*
 .env
 npm-debug.log*
 
+# Playwright output
+test-results/
+playwright-report/
+blob-report/
+.cache/
+
 # OS
 .DS_Store
 Thumbs.db
