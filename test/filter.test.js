@@ -2,7 +2,7 @@
 
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { filterExpenses, sortNewestFirst } = require("../src/filter");
+const { filterExpenses, sortNewestFirst, sumCents } = require("../src/filter");
 const { validateFilters } = require("../src/validation");
 const { MESSAGES } = require("../src/config");
 
@@ -66,6 +66,24 @@ test("no matches returns an empty array and the input is not mutated", () => {
 test("ordering after filtering is newest date first with id-desc tie-break", () => {
   const out = sortNewestFirst(filterExpenses(list, { startDate: "2025-03-10", endDate: "2025-03-10" }));
   assert.deepEqual(ids(out), [3, 2]);
+});
+
+test("sumCents: empty is 0, single, and exact integer sums", () => {
+  assert.equal(sumCents([]), 0);
+  assert.equal(sumCents([{ amountCents: 1234 }]), 1234);
+  // The classic float trap: ten expenses of 10 paise (0.10) must total exactly 100 (1.00).
+  assert.equal(sumCents(Array.from({ length: 10 }, () => ({ amountCents: 10 }))), 100);
+  // Large sums stay exact integers.
+  const big = Array.from({ length: 1000 }, () => ({ amountCents: 100000000 }));
+  assert.equal(sumCents(big), 100000000000);
+  assert.ok(Number.isInteger(sumCents(big)));
+});
+
+test("sumCents does not mutate its input", () => {
+  const input = [{ amountCents: 5 }, { amountCents: 7 }];
+  const copy = JSON.parse(JSON.stringify(input));
+  sumCents(input);
+  assert.deepEqual(input, copy);
 });
 
 test("validateFilters accepts empty and valid values and trims", () => {

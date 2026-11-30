@@ -8,6 +8,7 @@ const banner = document.getElementById("error-banner");
 const statusEl = document.getElementById("status");
 const table = document.getElementById("expense-table");
 const listEl = document.getElementById("expense-list");
+const totalValue = document.getElementById("total-value");
 
 // P3-T4: the applied filter state. Declared up here so every function below can rely on it.
 const filterForm = document.getElementById("filter-form");
@@ -34,12 +35,21 @@ function clearError() {
   banner.hidden = true;
 }
 
+// P4-T2: rows and the total both format money with formatMoney (public/money.js), so they always match.
+function moneyText(amountCents) {
+  return Number.isInteger(amountCents) ? formatMoney(amountCents) : "—";
+}
+
+// The total comes from the same server response as the list, so it always matches the visible rows.
+function renderTotal(totalCents) {
+  totalValue.textContent = Number.isInteger(totalCents) ? formatMoney(totalCents) : formatMoney(0);
+}
+
 function renderRows(expenses) {
   listEl.textContent = "";
   for (const e of expenses) {
     const tr = document.createElement("tr");
-    const amountText = Number.isInteger(e.amountCents) ? formatMoney(e.amountCents) : "—";
-    const cells = [e.date, e.category, e.description, amountText];
+    const cells = [e.date, e.category, e.description, moneyText(e.amountCents)];
     cells.forEach((text, i) => {
       const td = document.createElement("td");
       td.textContent = text;
@@ -171,6 +181,7 @@ async function loadList(filters = appliedFilters) {
     clearFilterErrors();
     appliedFilters = { ...filters };
     renderRows(data.expenses);
+    renderTotal(data.totalCents);
     return true;
   } catch {
     showError(FALLBACK_ERROR);

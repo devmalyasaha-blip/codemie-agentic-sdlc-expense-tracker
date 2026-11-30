@@ -2,7 +2,7 @@
 
 const express = require("express");
 const { validateNewExpense, validateFilters } = require("../validation");
-const { sortNewestFirst, filterExpenses } = require("../filter");
+const { sortNewestFirst, filterExpenses, sumCents } = require("../filter");
 const { MESSAGES } = require("../config");
 
 const FILTER_KEYS = ["startDate", "endDate", "category", "q"];
@@ -42,7 +42,9 @@ function expensesRouter(store) {
       if (!result.ok) return res.status(400).json({ fieldErrors: result.fieldErrors });
 
       const all = await store.list();
-      return res.json({ expenses: sortNewestFirst(filterExpenses(all, result.filters)) });
+      // P4-T1: the total is summed from exactly the rows being returned (the filtered, sorted list).
+      const rows = sortNewestFirst(filterExpenses(all, result.filters));
+      return res.json({ expenses: rows, totalCents: sumCents(rows) });
     } catch (err) {
       return next(err);
     }

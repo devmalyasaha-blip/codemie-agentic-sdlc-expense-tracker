@@ -116,13 +116,88 @@ test("EXP-S1: filter values are URL-decoded and empty params behave as absent", 
   assert.equal((await (await q("?startDate=&endDate=&category=&q=")).json()).expenses.length, 4);
 });
 
-test("EXP-S1: no matches returns 200 with an empty list and no totalCents yet", async () => {
+test("EXP-S1: no matches returns 200 with an empty list and a zero total", async () => {
   await seed();
   const res = await q("?category=nothing");
   assert.equal(res.status, 200);
-  assert.deepEqual(await res.json(), { expenses: [] });
-  const all = await (await q("")).json();
-  assert.equal("totalCents" in all, false);
+  assert.deepEqual(await res.json(), { expenses: [], totalCents: 0 });
+});
+
+// Distinct amounts so a wrong sum cannot pass by accident. Paise: 100 + 250 + 1005 + 12345 = 13700.
+async function seedAmounts() {
+  await postExpense(app.base, valid({ amount: "1.00", date: "2025-03-01", category: "Food", description: "Lunch" }));
+  await postExpense(app.base, valid({ amount: "2.50", date: "2025-03-10", category: "Travel", description: "Train" }));
+  await postExpense(app.base, valid({ amount: "10.05", date: "2025-03-10", category: "food", description: "Dinner" }));
+  await postExpense(app.base, valid({ amount: "123.45", date: "2025-03-20", category: "Rent", description: "Food allowance" }));
+}
+const body = async (qs) => (await q(qs)).json();
+
+test("EXP-S2: an empty tracker returns an empty list and a zero total", async () => {
+  assert.deepEqual(await body(""), { expenses: [], totalCents: 0 });
+});
+
+test("EXP-S2: no filters -> totalCents equals the sum of every listed expense, as an integer", async () => {
+  await seedAmounts();
+  const data = await body("");
+  assert.equal(data.expenses.length, 4);
+  assert.equal(data.totalCents, 13700);
+  assert.equal(data.totalCents, data.expenses.reduce((s, e) => s + e.amountCents, 0));
+  assert.ok(Number.isInteger(data.totalCents));
+});
+
+test("EXP-S2: each filter changes the total to match the visible rows", async () => {
+  await seedAmounts();
+  const cases = [
+    ["?startDate=2025-03-10&endDate=2025-03-20", 250 + 1005 + 12345],
+    ["?startDate=2025-03-10", 250 + 1005 + 12345],
+    ["?endDate=2025-03-01", 100],
+    ["?category=FOOD", 100 + 1005],
+    ["?q=food", 100 + 1005 + 12345],
+    ["?category=food&q=dinner&startDate=2025-03-01&endDate=2025-03-31", 1005],
+  ];
+  for (const [qs, expected] of cases) {
+    const data = await body(qs);
+    assert.equal(data.totalCents, expected, qs);
+    assert.equal(data.totalCents, data.expenses.reduce((s, e) => s + e.amountCents, 0), qs);
+  }
+});
+
+test("EXP-S2: a no-match filter gives a zero total", async () => {
+  await seedAmounts();
+  assert.deepEqual(await body("?category=nothing"), { expenses: [], totalCents: 0 });
+});
+
+test("EXP-S2: the total after a POST matches the list", async () => {
+  await seedAmounts();
+  const before = (await body("")).totalCents;
+  const created = await (await postExpense(app.base, valid({ amount: "0.05" }))).json();
+  assert.equal(created.amountCents, 5);
+  const after = await body("");
+  assert.equal(after.totalCents, before + 5);
+  assert.equal(after.totalCents, after.expenses.reduce((s, e) => s + e.amountCents, 0));
+});
+
+test("EXP-S2: the total is exact for ten expenses of 0.10", async () => {
+  for (let i = 0; i < 10; i += 1) await postExpense(app.base, valid({ amount: "0.10" }));
+  assert.equal((await body("")).totalCents, 100);
+});
+
+test("EXP-S2: an invalid filter response has no totalCents and the data is unchanged", async () => {
+  await seedAmounts();
+  const res = await q("?startDate=2025-03-10&endDate=2025-03-01");
+  assert.equal(res.status, 400);
+  const bad = await res.json();
+  assert.equal("totalCents" in bad, false);
+  assert.equal("expenses" in bad, false);
+  assert.equal((await body("")).totalCents, 13700);
+});
+
+test("EXP-S2: a corrupt file returns the fixed 500 and no total", async () => {
+  fs.writeFileSync(tmp.dataFile, "{broken");
+  const res = await q("");
+  assert.equal(res.status, 500);
+  const data = await res.json();
+  assert.deepEqual(data, { error: "Data file is unreadable. Fix or restore it, then try again." });
 });
 
 test("EXP-S1: invalid dates return 400 fieldErrors on the right key", async () => {

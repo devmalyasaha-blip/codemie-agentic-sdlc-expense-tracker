@@ -13,6 +13,8 @@ table { width: 100%; border-collapse: collapse; background: #fff; border-radius:
 th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #e6e9ee; }
 th.num, td.num { text-align: right; }
 #status { color: #566274; }
+.total { font-size: 1.1rem; margin: 0 0 12px; }
+.total-label { color: #566274; margin-right: 6px; }
 #filter-form { background: #fff; padding: 16px; border-radius: 8px; margin-bottom: 16px; }
 .filter-actions { display: flex; gap: 8px; align-items: end; }
 button.secondary { background: #e3e8ef; color: #1c2430; }

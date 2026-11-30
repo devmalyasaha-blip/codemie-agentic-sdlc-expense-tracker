@@ -30,4 +30,13 @@ function filterExpenses(list, filters = {}) {
   });
 }
 
-module.exports = { sortNewestFirst, filterExpenses };
+// P4-T1: integer sum of amountCents. Integers only, so the result is exact; 0 for an empty list.
+// The store rejects any record whose amountCents is not a positive integer when it loads the file,
+// so every expense reaching this function has a valid integer amount.
+function sumCents(list) {
+  let total = 0;
+  for (const e of list) total += e.amountCents;
+  return total;
+}
+
+module.exports = { sortNewestFirst, filterExpenses, sumCents };
