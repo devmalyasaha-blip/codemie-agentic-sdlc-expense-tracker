@@ -1,0 +1,70 @@
+# Claude Code Orchestration Rules — Personal Expense Tracker
+
+## Registered assistants (CodeMie)
+- @expense-tracker-gap-analysis-assistant
+- @expense-tracker-requirements-assistant
+- @expense-tracker-planning-assistant
+- @expense-tracker-design-assistant
+- @expense-tracker-dev-brief-assistant
+- @expense-tracker-code-review-assistant
+- @expense-tracker-pr-assistant
+
+## Tracking tools
+Jira and Confluence are NOT connected. Markdown files stand in for them (group: mm-learning-group-1):
+- Jira stand-in: docs/requirements/epics/, docs/requirements/stories/, docs/jira/tasks/
+- Confluence stand-in: docs/confluence/
+See docs/SDLC-PIPELINE.md for the full flow, including gap analysis, test, deploy and docs stages.
+The app is built from scratch by this pipeline. Do not copy code from the reference project.
+
+## Source-of-truth files (do not guess if missing)
+- docs/analysis/gap-analysis.md
+- docs/requirements/ (stories once approved)
+- docs/plan/implementation-plan.md
+- docs/architecture/architecture.md
+- docs/design/HLD.md
+- docs/design/LLD.md
+- docs/design/wireframes.md
+- drafts/dev-brief-draft.md
+
+If any are missing, stop and ask the user to provide them.
+
+## Global constraints
+- Stack: Node.js 20+, Express 5, JSON file storage (atomic writes: temp file, then rename), plain HTML/CSS/JS; tests with built-in node:test. Add a dependency only when the architecture requires it.
+- Money stored as integer cents. Dates ISO YYYY-MM-DD. Month YYYY-MM.
+- Currency: INR (₹), lakh/crore digit grouping, integer-only formatting. Stored as integer minor units (paise); single currency, config constant for symbol/grouping.
+- No new endpoints/data collections beyond LLD.
+- Never commit secrets, .env files, node_modules/, *.tmp, or the real data file under data/.
+
+## Development loop (P0..P5)
+For each phase Pn:
+
+1. Branch from updated main:
+   - git checkout main
+   - git pull
+   - git checkout -b feature/pn-<short-name>
+
+2. Implement the phase (follow drafts/dev-brief-draft.md + docs/design/LLD.md).
+
+3. Run tests:
+   - npm test
+   If failing: fix until pass.
+
+4. Diff-based code review (no PR needed yet):
+   - git diff main > drafts/review/Pn.diff
+   - Call @expense-tracker-code-review-assistant with:
+     * the diff contents
+     * changed file list
+     * story/task IDs for this phase
+     * LLD excerpts if needed
+   - If verdict != CLEAN: fix and repeat steps 3–4 (max 3 iterations).
+
+5. HITL gate:
+   Ask the user: "Tests pass and review verdict is CLEAN. Reply APPROVE to commit+push and open PR."
+
+6. After APPROVE only:
+   - git add -A
+   - git commit -m "<commit message from dev brief>"
+   - git push -u origin feature/pn-<short-name>
+   - Call @expense-tracker-pr-assistant to open the PR (provide phase, branch, commit message, story/task IDs, npm test summary, and verdict CLEAN)
+
+Stop after opening the PR. Do not start the next phase until the user says so.

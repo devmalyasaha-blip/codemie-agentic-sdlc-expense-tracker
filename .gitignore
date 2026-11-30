@@ -1,0 +1,30 @@
+﻿# local tooling
+.codemie/
+.claude/
+drafts/
+
+# python
+venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# app runtime
+data/
+*.db
+
+# OS
+.DS_Store
+Thumbs.db
+
+# node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# env
+.env
+
+# temp files
+*.tmp
