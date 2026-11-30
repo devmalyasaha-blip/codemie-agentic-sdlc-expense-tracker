@@ -41,9 +41,9 @@ If any are missing, stop and ask the user to provide them.
 ## Development loop (P0..P5)
 For each phase Pn:
 
-1. Branch from updated main:
-   - git checkout main
-   - git pull
+1. Branch from the previous phase branch. PRs are deferred until the whole app is done, so earlier phases are not on main yet:
+   - P0: git checkout main ; git pull
+   - P1..P5: git checkout feature/p(n-1)-<short-name>
    - git checkout -b feature/pn-<short-name>
 
 2. Implement the phase (follow drafts/dev-brief-draft.md + docs/design/LLD.md).
@@ -53,7 +53,7 @@ For each phase Pn:
    If failing: fix until pass.
 
 4. Diff-based code review (no PR needed yet):
-   - git diff main > drafts/review/Pn.diff
+   - git diff <previous phase branch, or main for P0> > drafts/review/Pn.diff
    - Call @expense-tracker-code-review-assistant with:
      * the diff contents
      * changed file list
@@ -62,12 +62,12 @@ For each phase Pn:
    - If verdict != CLEAN: fix and repeat steps 3–4 (max 3 iterations).
 
 5. HITL gate:
-   Ask the user: "Tests pass and review verdict is CLEAN. Reply APPROVE to commit+push and open PR."
+   Ask the user: "Tests pass and review verdict is CLEAN. Reply APPROVE to commit+push." (PRs are deferred to the end.)
 
 6. After APPROVE only:
    - git add -A
    - git commit -m "<commit message from dev brief>"
    - git push -u origin feature/pn-<short-name>
-   - Call @expense-tracker-pr-assistant to open the PR (provide phase, branch, commit message, story/task IDs, npm test summary, and verdict CLEAN)
+   - Do NOT open a PR now. After all phases P0..P5 are pushed, call @expense-tracker-pr-assistant once per phase in order (P0 first), providing phase, branch, commit message, story/task IDs, npm test summary and verdict CLEAN. The user merges them one at a time.
 
-Stop after opening the PR. Do not start the next phase until the user says so.
+Stop after pushing the branch. Do not start the next phase until the user says so.

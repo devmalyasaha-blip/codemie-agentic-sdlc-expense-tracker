@@ -86,7 +86,8 @@ Node.js 20+, Express 5, JSON file storage with atomic writes, plain HTML/CSS/JS,
 
 ### F) Development + review loop (Claude Code via CodeMie)
 For each phase (P0..P5), follow `CLAUDE.md`:
-- implement → `npm test` → diff review → fix loop → approval → commit/push → PR
+- branch from the previous phase branch → implement → `npm test` → diff review → fix loop → approval → commit/push (no PR yet)
+- PRs for P0..P5 are opened together at the end by the PR assistant, in order, and merged one at a time
 
 ### G) Testing
 - Test assistant writes Gherkin cases to `docs/tests/features/` and Playwright scripts to `e2e/`.
