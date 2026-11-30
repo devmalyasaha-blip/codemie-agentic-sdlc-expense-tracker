@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expense Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <h1>Expense Tracker</h1>
+
+    <div id="error-banner" role="alert" hidden></div>
+
+    <form id="add-form" novalidate>
+      <div class="field">
+        <label for="amount">Amount (&#8377;) *</label>
+        <input id="amount" name="amount" type="text" inputmode="decimal" autocomplete="off">
+        <p class="field-error" id="amount-error" hidden></p>
+      </div>
+      <div class="field">
+        <label for="date">Date *</label>
+        <input id="date" name="date" type="date">
+        <p class="field-error" id="date-error" hidden></p>
+      </div>
+      <div class="field">
+        <label for="category">Category *</label>
+        <input id="category" name="category" type="text" autocomplete="off">
+        <p class="field-error" id="category-error" hidden></p>
+      </div>
+      <div class="field">
+        <label for="description">Description (optional)</label>
+        <input id="description" name="description" type="text" autocomplete="off">
+        <p class="field-error" id="description-error" hidden></p>
+      </div>
+      <button id="add-btn" type="submit" disabled>Add expense</button>
+    </form>
+
+    <form id="filter-form" novalidate>
+      <div class="field">
+        <label for="filter-start">From</label>
+        <input id="filter-start" name="startDate" type="date">
+        <p class="field-error" id="filter-start-error" hidden></p>
+      </div>
+      <div class="field">
+        <label for="filter-end">To</label>
+        <input id="filter-end" name="endDate" type="date">
+        <p class="field-error" id="filter-end-error" hidden></p>
+      </div>
+      <div class="field">
+        <label for="filter-category">Category</label>
+        <input id="filter-category" name="category" type="text" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="filter-q">Search</label>
+        <input id="filter-q" name="q" type="text" autocomplete="off">
+      </div>
+      <div class="filter-actions">
+        <button id="filter-apply" type="submit">Apply</button>
+        <button id="filter-clear" type="button" class="secondary">Clear</button>
+      </div>
+    </form>
+
+    <p id="total" class="total" aria-live="polite">
+      <span class="total-label">Total (current view):</span>
+      <strong id="total-value">&#8377;0.00</strong>
+    </p>
+
+    <p id="status" aria-live="polite">Loading&hellip;</p>
+    <button id="clear-filters-link" type="button" class="link" hidden>Clear filters</button>
+
+    <table id="expense-table" hidden>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Category</th>
+          <th>Description</th>
+          <th class="num">Amount</th>
+        </tr>
+      </thead>
+      <tbody id="expense-list"></tbody>
+    </table>
+  </main>
+
+  <script src="money.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
