@@ -50,6 +50,50 @@ test("invalid input returns 400 fieldErrors and saves nothing", async () => {
   assert.equal(fs.existsSync(tmp.dataFile), false);
 });
 
+test("EXP-S3: all invalid fields return exact messages at once, only keys with errors, nothing written", async () => {
+  const res = await postExpense(app.base, { amount: "1.234", date: "2025-02-30", category: "x".repeat(51), description: "y".repeat(201) });
+  assert.equal(res.status, 400);
+  assert.deepEqual(await res.json(), {
+    fieldErrors: {
+      amount: "Amount can have at most 2 decimal places.",
+      date: "Enter a valid date as YYYY-MM-DD.",
+      category: "Category must be at most 50 characters.",
+      description: "Description must be at most 200 characters.",
+    },
+  });
+  assert.equal(fs.existsSync(tmp.dataFile), false);
+});
+
+test("EXP-S3: a single invalid field returns only that key", async () => {
+  const res = await postExpense(app.base, valid({ amount: "" }));
+  assert.equal(res.status, 400);
+  assert.deepEqual(await res.json(), { fieldErrors: { amount: "Amount is required." } });
+});
+
+test("EXP-S3: too-large amount and a leap-day date", async () => {
+  const big = await postExpense(app.base, valid({ amount: "1000000.01" }));
+  assert.equal((await big.json()).fieldErrors.amount, "Amount is too large (maximum 10,00,000.00).");
+  const max = await postExpense(app.base, valid({ amount: "1000000.00", date: "2024-02-29" }));
+  assert.equal(max.status, 201);
+  assert.equal((await max.json()).amountCents, 100000000);
+});
+
+test("EXP-S3: decimal 12.34 is stored as 1234; category trimmed; description defaults to empty", async () => {
+  const res = await postExpense(app.base, { amount: "12.34", date: "2025-03-14", category: "  Food  " });
+  assert.equal(res.status, 201);
+  assert.deepEqual(await res.json(), { id: 1, amountCents: 1234, date: "2025-03-14", category: "Food", description: "" });
+});
+
+test("EXP-S3: error responses never echo input or leak a stack", async () => {
+  const secret = "SECRET-INPUT-123";
+  const res = await postExpense(app.base, { amount: secret, date: secret, category: "", description: 7 });
+  const text = await res.text();
+  assert.equal(res.status, 400);
+  assert.ok(!text.includes(secret));
+  assert.ok(!/\bat \w+.*\(/.test(text));
+  assert.ok(!text.includes("node_modules"));
+});
+
 test("zero amount is rejected", async () => {
   const res = await postExpense(app.base, valid({ amount: "0" }));
   assert.equal(res.status, 400);

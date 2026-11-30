@@ -16,18 +16,22 @@
       <div class="field">
         <label for="amount">Amount (&#8377;) *</label>
         <input id="amount" name="amount" type="text" inputmode="decimal" autocomplete="off">
+        <p class="field-error" id="amount-error" hidden></p>
       </div>
       <div class="field">
         <label for="date">Date *</label>
         <input id="date" name="date" type="date">
+        <p class="field-error" id="date-error" hidden></p>
       </div>
       <div class="field">
         <label for="category">Category *</label>
         <input id="category" name="category" type="text" autocomplete="off">
+        <p class="field-error" id="category-error" hidden></p>
       </div>
       <div class="field">
         <label for="description">Description (optional)</label>
         <input id="description" name="description" type="text" autocomplete="off">
+        <p class="field-error" id="description-error" hidden></p>
       </div>
       <button id="add-btn" type="submit" disabled>Add expense</button>
     </form>

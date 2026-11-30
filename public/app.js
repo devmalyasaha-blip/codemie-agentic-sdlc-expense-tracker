@@ -42,28 +42,58 @@ function renderRows(expenses) {
   }
 }
 
-async function readError(res) {
-  try {
-    const body = await res.json();
-    if (body && typeof body.error === "string") return body.error;
-    if (body && body.fieldErrors) {
-      const order = ["amount", "date", "category", "description"];
-      return order
-        .filter((k) => typeof body.fieldErrors[k] === "string")
-        .map((k) => body.fieldErrors[k])
-        .join(" ");
-    }
-  } catch {
-    // fall through to the fixed local text
+// P2-T5: per-field errors. Field order is also the focus order.
+const FIELDS = ["amount", "date", "category", "description"];
+
+function clearFieldErrors() {
+  for (const name of FIELDS) {
+    const input = document.getElementById(name);
+    const msg = document.getElementById(`${name}-error`);
+    if (!input || !msg) continue;
+    msg.textContent = "";
+    msg.hidden = true;
+    input.removeAttribute("aria-invalid");
+    input.removeAttribute("aria-describedby");
   }
-  return FALLBACK_ERROR;
+}
+
+// Shows each error directly under its field and focuses the first invalid one.
+function showFieldErrors(fieldErrors) {
+  let first = null;
+  for (const name of FIELDS) {
+    const text = fieldErrors[name];
+    if (typeof text !== "string") continue;
+    const input = document.getElementById(name);
+    const msg = document.getElementById(`${name}-error`);
+    if (!input || !msg) continue;
+    msg.textContent = text;
+    msg.hidden = false;
+    input.setAttribute("aria-invalid", "true");
+    input.setAttribute("aria-describedby", `${name}-error`);
+    if (!first) first = input;
+  }
+  if (first) first.focus();
+}
+
+// Reads the JSON body once; returns null when it is not JSON.
+async function readBody(res) {
+  try {
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+// The server's fixed "error" text, or the fixed local fallback.
+function errorText(body) {
+  return body && typeof body.error === "string" ? body.error : FALLBACK_ERROR;
 }
 
 async function loadList() {
   try {
     const res = await fetch("/expenses");
     if (!res.ok) {
-      showError(await readError(res));
+      showError(errorText(await readBody(res)));
       return false;
     }
     const data = await res.json();
@@ -79,6 +109,7 @@ async function loadList() {
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   clearError();
+  clearFieldErrors();
   addBtn.disabled = true;
   addBtn.textContent = "Adding…";
   const payload = {
@@ -97,8 +128,9 @@ form.addEventListener("submit", async (event) => {
       form.reset();
       await loadList();
     } else {
-      // TEMPORARY (P1): field errors joined in the banner; P2 shows them next to each field.
-      showError(await readError(res));
+      const body = await readBody(res);
+      if (res.status === 400 && body && body.fieldErrors) showFieldErrors(body.fieldErrors);
+      else showError(errorText(body));
     }
   } catch {
     showError(FALLBACK_ERROR);
