@@ -17,6 +17,10 @@ last_updated: "2026-11-30"
   - [docs/requirements/stories/EXP-S2-expense-totals.md](../requirements/stories/EXP-S2-expense-totals.md)
   - [docs/requirements/stories/EXP-S3-validation-per-field-errors.md](../requirements/stories/EXP-S3-validation-per-field-errors.md)
 
+## Plan
+- Implementation plan: [docs/plan/implementation-plan.md](../plan/implementation-plan.md)
+- Development brief: [docs/plan/dev-brief.md](../plan/dev-brief.md)
+
 ## Architecture and design (approved)
 - Architecture: [docs/architecture/architecture.md](../architecture/architecture.md)
 - High-Level Design (HLD): [docs/design/HLD.md](../design/HLD.md)

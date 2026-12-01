@@ -35,8 +35,8 @@ Markdown files stand in for both. Each file names the group `mm-learning-group-1
 - Architecture: `docs/architecture/architecture.md`
 - Design: `docs/design/HLD.md`, `docs/design/LLD.md`, `docs/design/wireframes.md`
 - Confluence stand-in pages: `docs/confluence/`
-- Dev brief / prompts: `drafts/dev-brief-draft.md` (and optional `drafts/prompts/`)
-- Review diffs: `drafts/review/`
+- Dev brief / prompts: `docs/plan/dev-brief.md`
+- Scratch work (git-ignored, local only): `drafts/` (assistant drafts, review diffs)
 - App code: `server.js`, `src/`, `public/`
 - Automated tests: `test/` (unit and API, `node:test`), `test-support/` (helpers), `e2e/` (Playwright)
 - Gherkin test cases: `docs/tests/features/*.feature`
@@ -56,11 +56,11 @@ Node.js 20+, Express 5, JSON file storage with atomic writes, plain HTML/CSS/JS,
 6. For each phase P0..P5:
    - `npm test` passes
    - Code review verdict = CLEAN
-   - Human approves commit + push + PR creation
+   - Human approves commit + push (the PR is opened once, at the end)
 7. Test cases (Gherkin) and Playwright results reviewed
 8. Build artefact and local deployment reviewed
 9. Documentation reviewed
-10. Human merges PRs to main
+10. Human merges the single PR to main
 
 ## End-to-end execution checklist
 ### A) Gap analysis
@@ -82,15 +82,15 @@ Node.js 20+, Express 5, JSON file storage with atomic writes, plain HTML/CSS/JS,
 
 ### E) Dev brief
 - Run @expense-tracker-dev-brief-assistant using plan + design.
-- Save output to `drafts/dev-brief-draft.md`.
+- Save the approved output to `docs/plan/dev-brief.md`.
 
 ### F) Development + review loop (Claude Code via CodeMie)
 For each phase (P0..P5), follow `CLAUDE.md`:
 - branch from the previous phase branch → implement → `npm test` → diff review → fix loop → approval → commit/push (no PR yet)
-- PRs for P0..P5 are opened together at the end by the PR assistant, in order, and merged one at a time
+- Phase branches are stacked; at the end the last branch (which contains every phase) goes into one PR
 
 ### G) Testing
-- Test assistant writes Gherkin cases to `docs/tests/features/` and Playwright scripts to `e2e/`.
+- Test assistant writes Gherkin cases to `docs/tests/features/`; the Playwright scripts in `e2e/` are written during phase P5.
 - Run the Playwright suite; store the report in `docs/tests/reports/`.
 - Human reviews results.
 
@@ -103,8 +103,8 @@ For each phase (P0..P5), follow `CLAUDE.md`:
 - Human reviews.
 
 ### J) PR and merge
-- PRs are opened by @expense-tracker-pr-assistant.
-- Human reviews in GitHub and merges.
+- One PR (`PHASE: ALL`) is opened by @expense-tracker-pr-assistant, from the CodeMie web chat because its GitHub tool needs a human approval click. The GitHub token behind the integration needs Pull requests: Read and write.
+- Human reviews in GitHub and merges with a normal merge commit, then deletes the merged branches.
 
 ## Notes
 - Workflows in CodeMie may be used to demonstrate Requirements/Plan/Design/DevBrief sequencing, but development is executed in Claude Code CLI.

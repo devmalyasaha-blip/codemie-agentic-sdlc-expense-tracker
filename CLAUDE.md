@@ -27,7 +27,7 @@ The app is built from scratch by this pipeline. Do not copy code from the refere
 - docs/design/HLD.md
 - docs/design/LLD.md
 - docs/design/wireframes.md
-- drafts/dev-brief-draft.md
+- docs/plan/dev-brief.md
 
 If any are missing, stop and ask the user to provide them.
 
@@ -46,14 +46,14 @@ For each phase Pn:
    - P1..P5: git checkout feature/p(n-1)-<short-name>
    - git checkout -b feature/pn-<short-name>
 
-2. Implement the phase (follow drafts/dev-brief-draft.md + docs/design/LLD.md).
+2. Implement the phase (follow docs/plan/dev-brief.md + docs/design/LLD.md).
 
 3. Run tests:
    - npm test
    If failing: fix until pass.
 
 4. Diff-based code review (no PR needed yet):
-   - git diff <previous phase branch, or main for P0> > drafts/review/Pn.diff
+   - git diff <previous phase branch, or main for P0> > drafts/review/Pn.diff   (scratch folder, git-ignored; create it if missing)
    - Call @expense-tracker-code-review-assistant with:
      * the diff contents
      * changed file list
@@ -68,6 +68,6 @@ For each phase Pn:
    - git add -A
    - git commit -m "<commit message from dev brief>"
    - git push -u origin feature/pn-<short-name>
-   - Do NOT open a PR now. After all phases P0..P5 are pushed, call @expense-tracker-pr-assistant once per phase in order (P0 first), providing phase, branch, commit message, story/task IDs, npm test summary and verdict CLEAN. The user merges them one at a time.
+   - Do NOT open a PR now. After all phases are pushed, the phase branches are combined into one branch (the last phase branch already contains the earlier ones) and @expense-tracker-pr-assistant opens ONE pull request into main (PHASE: ALL), providing branch, title, story/task IDs, npm test and E2E summaries and verdict CLEAN. The PR assistant's GitHub tool needs a human approval click, so run it in the CodeMie web chat, not the CLI. The user merges it with a normal merge commit so every phase commit stays in history, then deletes the merged branches.
 
 Stop after pushing the branch. Do not start the next phase until the user says so.
