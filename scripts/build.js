@@ -2,7 +2,7 @@
 
 // Builds the deployable artefact in dist/app: runtime files only, production dependencies only.
 // Usage: npm run build            (runs npm test first; aborts if it fails)
-//        node scripts/build/build.js --skip-tests
+//        node scripts/build.js --skip-tests
 // Node built-ins only. Never touches data/.
 
 const fs = require("node:fs");
@@ -10,7 +10,7 @@ const path = require("node:path");
 const os = require("node:os");
 const { spawnSync } = require("node:child_process");
 
-const root = path.resolve(__dirname, "..", "..");
+const root = path.resolve(__dirname, "..");
 const distDir = path.join(root, "dist");
 const appDir = path.join(distDir, "app");
 const npm = process.platform === "win32" ? "npm.cmd" : "npm";

@@ -1,0 +1,57 @@
+# CodeMie workflow B: code review -> tests -> deploy plan -> docs.
+# Nodes reference the existing CodeMie assistants by ID.
+# Create: codemie sdk workflows create --data '{"name":"expense-tracker-review-and-release","project":"<codemie-project>","mode":"Sequential","shared":false}' --config .codemie/workflows/review-and-release.yaml
+# Run:    start it from the CodeMie web UI, or from the shell (same assistants, same order, stops if the verdict is not CLEAN):
+#           bash .codemie/scripts/run-pipeline.sh review-and-release <inputFile>
+# INPUT (written by Claude Code): story key, branch, changed file list, the full diff, and the npm test / E2E results.
+# These assistants have no GitHub tool, so everything they need must be in the input.
+# Output contract: the first step ends with a line "VERDICT: CLEAN" or "VERDICT: CHANGES_REQUESTED".
+enable_summarization_node: true
+recursion_limit: 50
+
+assistants:
+  - id: code-review-assistant
+    assistant_id: 196a2543-5b7a-49fa-b0da-d9c32dd59a4e
+  - id: test-assistant
+    assistant_id: e144210b-40c0-4122-a6ed-80a98ce786e3
+  - id: deploy-assistant
+    assistant_id: dbeab9c7-8f3b-4aab-b9a0-e78d806941f6
+  - id: docs-assistant
+    assistant_id: 426938d5-4d19-4381-aebd-f728e32245ce
+
+states:
+  - id: review-code
+    assistant_id: code-review-assistant
+    task: |
+      Review the change described in the input (story key, changed files, diff, test results) against the story and the design.
+      List findings with file and reason. End your reply with exactly one line: "VERDICT: CLEAN" or "VERDICT: CHANGES_REQUESTED".
+      Output text only. Do not post comments or change anything in Jira, Confluence or Git.
+    next:
+      state_id: write-tests
+
+  - id: write-tests
+    assistant_id: test-assistant
+    task: |
+      If the review step ended with "VERDICT: CHANGES_REQUESTED", reply only "SKIPPED: changes requested" and stop.
+      Otherwise produce the Gherkin test cases and Playwright test outline for the story, with traceability to its acceptance criteria.
+      Output text only. Do not write to Jira, Confluence or Git.
+    next:
+      state_id: plan-deploy
+
+  - id: plan-deploy
+    assistant_id: deploy-assistant
+    task: |
+      If the review step ended with "VERDICT: CHANGES_REQUESTED", reply only "SKIPPED: changes requested" and stop.
+      Otherwise describe the build artefact, the local Windows deployment steps, smoke checks and rollback for this change.
+      Output text only. You cannot run anything.
+    next:
+      state_id: write-docs
+
+  - id: write-docs
+    assistant_id: docs-assistant
+    task: |
+      If the review step ended with "VERDICT: CHANGES_REQUESTED", reply only "SKIPPED: changes requested" and stop.
+      Otherwise draft the README and FRD updates for this change from the approved documents. Document only what exists.
+      Output text only. Do not write to Confluence in this run.
+    next:
+      state_id: end

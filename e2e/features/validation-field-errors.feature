@@ -1,10 +1,10 @@
-Feature: EXP-S3 Stronger validation with per-field errors when adding an expense
+Feature: Stronger validation with per-field errors when adding an expense
 
   Background:
     Given the Expenses page "/" is open
     And the Add expense form is visible
 
-  @EXP-S3 @AC1 @negative
+  @validation @AC1 @negative
   Scenario: Invalid submission returns structured per-field errors and does not save
     When I enter Amount as "12.345" in the Amount field (#amount)
     And I leave Date empty (#date)
@@ -20,7 +20,7 @@ Feature: EXP-S3 Stronger validation with per-field errors when adding an expense
     And no new expense is added to the list
     And my entered values remain in the form fields
 
-  @EXP-S3 @AC2 @negative
+  @validation @AC2 @negative
   Scenario Outline: Amount validation errors are shown and nothing is saved
     When I enter Amount as "<typedAmount>" in the Amount field (#amount)
     And I enter Date as "2025-03-14" (#date)
@@ -39,7 +39,7 @@ Feature: EXP-S3 Stronger validation with per-field errors when adding an expense
       | 12.345     | Amount can have at most 2 decimal places.        |
       | 1000000.01 | Amount is too large (maximum 10,00,000.00).      |
 
-  @EXP-S3 @AC3 @positive
+  @validation @AC3 @positive
   Scenario: A valid decimal amount is stored as integer paise and displayed in INR format
     When I enter Amount as "12.34" in the Amount field (#amount)
     And I enter Date as "2025-03-14" (#date)
@@ -52,7 +52,7 @@ Feature: EXP-S3 Stronger validation with per-field errors when adding an expense
 
   # Note: <input type="date"> cannot hold 2025-02-30 or 2025-3-1 (the browser reports an empty value), so the
   # impossible-date rows are verified at API level (POST /expenses); in the browser only the empty row applies.
-  @EXP-S3 @AC4 @negative @api
+  @validation @AC4 @negative @api
   Scenario Outline: Date missing or invalid shows a date field error
     When I enter Amount as "10.00" in the Amount field (#amount)
     And I enter Date as "<date>" (#date)
@@ -68,7 +68,7 @@ Feature: EXP-S3 Stronger validation with per-field errors when adding an expense
       | 2023-02-29 | Enter a valid date as YYYY-MM-DD.         |
       | 2025-3-1   | Enter a valid date as YYYY-MM-DD.         |
 
-  @EXP-S3 @AC5 @negative
+  @validation @AC5 @negative
   Scenario Outline: Category missing or too long shows a category field error
     When I enter Amount as "10.00" in the Amount field (#amount)
     And I enter Date as "2025-03-14" (#date)
@@ -82,7 +82,7 @@ Feature: EXP-S3 Stronger validation with per-field errors when adding an expense
       |                                                           | Category is required.                            |
       | (51 x "A") | Category must be at most 50 characters.         |
 
-  @EXP-S3 @AC6 @negative
+  @validation @AC6 @negative
   Scenario: Description longer than 200 characters shows an error
     When I enter Amount as "10.00" in the Amount field (#amount)
     And I enter Date as "2025-03-14" (#date)

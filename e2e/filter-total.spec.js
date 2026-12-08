@@ -1,6 +1,6 @@
 "use strict";
 
-// P5-T3: EXP-S1 (filter and search) and EXP-S2 (total for the current view) end to end.
+// P5-T3: filter and search, and the total for the current view, end to end.
 
 const { test, expect } = require("@playwright/test");
 const { startServer, seed, fillAddForm } = require("./support");

@@ -1,9 +1,9 @@
 # Deploys dist\app to a local folder, starts it in the background and runs smoke checks.
 # Data lives OUTSIDE the release folders ($DeployRoot\data\expenses.json) and is never copied over or deleted.
 #
-#   powershell -ExecutionPolicy Bypass -File scripts\build\deploy-local.ps1
-#   powershell -ExecutionPolicy Bypass -File scripts\build\deploy-local.ps1 -Port 3001 -DeployRoot D:\et
-#   powershell -ExecutionPolicy Bypass -File scripts\build\deploy-local.ps1 -Release 20260101-120000   # roll back
+#   powershell -ExecutionPolicy Bypass -File scripts\deploy-local.ps1
+#   powershell -ExecutionPolicy Bypass -File scripts\deploy-local.ps1 -Port 3001 -DeployRoot D:\et
+#   powershell -ExecutionPolicy Bypass -File scripts\deploy-local.ps1 -Release 20260101-120000   # roll back
 param(
   [string]$DeployRoot = "C:\expense-tracker-local",
   [int]$Port = 3000,
@@ -12,7 +12,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-$repoRoot    = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
+$repoRoot    = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $releasesDir = Join-Path $DeployRoot "releases"
 $dataDir     = Join-Path $DeployRoot "data"
 $runtimeDir  = Join-Path $DeployRoot "runtime"
@@ -79,4 +79,4 @@ if (-not $ok) {
 
 Set-Content -LiteralPath (Join-Path $runtimeDir "current-release.txt") -Value (Split-Path $releaseDir -Leaf) -Encoding ascii
 Write-Host "Smoke checks passed: GET / and GET /expenses"
-Write-Host "Open $base  |  stop with scripts\build\stop-local.ps1 -DeployRoot `"$DeployRoot`""
+Write-Host "Open $base  |  stop with scripts\stop-local.ps1 -DeployRoot `"$DeployRoot`""

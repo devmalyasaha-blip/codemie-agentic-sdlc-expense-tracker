@@ -1,0 +1,15 @@
+#!/bin/sh
+# Block the real data file and obvious secrets.
+staged=$(git diff --cached --name-only)
+
+echo "$staged" | grep -E '^data/.+\.json$' >/dev/null && {
+  echo "pre-commit: data/*.json must not be committed." >&2; exit 1; }
+echo "$staged" | grep -E '(^|/)\.env' >/dev/null && {
+  echo "pre-commit: .env files must not be committed." >&2; exit 1; }
+echo "$staged" | grep -E '(^|/)node_modules/|\.tmp$' >/dev/null && {
+  echo "pre-commit: node_modules/ or *.tmp staged." >&2; exit 1; }
+
+if git diff --cached -U0 | grep -E '^\+.*(AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|-----BEGIN [A-Z ]*PRIVATE KEY-----|api[_-]?key\s*[:=]\s*["'\''][A-Za-z0-9]{16,})' >/dev/null; then
+  echo "pre-commit: possible secret in staged changes." >&2; exit 1
+fi
+exit 0
