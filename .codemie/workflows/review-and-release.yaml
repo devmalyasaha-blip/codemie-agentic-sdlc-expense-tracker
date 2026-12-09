@@ -5,7 +5,7 @@
 #           bash .codemie/scripts/run-pipeline.sh review-and-release <inputFile>
 # INPUT (written by Claude Code): story key, branch, changed file list, the full diff, and the npm test / E2E results.
 # These assistants have no GitHub tool, so everything they need must be in the input.
-# Output contract: the first step ends with a line "VERDICT: CLEAN" or "VERDICT: CHANGES_REQUESTED".
+# Output contract: the first step ends with a last line "VERDICT: CLEAN", "VERDICT: CHANGES_REQUESTED" or "VERDICT: CONTEXT_NEEDED".
 enable_summarization_node: true
 recursion_limit: 50
 
@@ -23,8 +23,9 @@ states:
   - id: review-code
     assistant_id: code-review-assistant
     task: |
+      AUTOMATED RUN.
       Review the change described in the input (story key, changed files, diff, test results) against the story and the design.
-      List findings with file and reason. End your reply with exactly one line: "VERDICT: CLEAN" or "VERDICT: CHANGES_REQUESTED".
+      List findings with file and reason. End your reply with exactly one last line: "VERDICT: CLEAN", "VERDICT: CHANGES_REQUESTED" or "VERDICT: CONTEXT_NEEDED".
       Output text only. Do not post comments or change anything in Jira, Confluence or Git.
     next:
       state_id: write-tests
@@ -32,7 +33,8 @@ states:
   - id: write-tests
     assistant_id: test-assistant
     task: |
-      If the review step ended with "VERDICT: CHANGES_REQUESTED", reply only "SKIPPED: changes requested" and stop.
+      AUTOMATED RUN.
+      If the review step did not end with "VERDICT: CLEAN", reply only "SKIPPED: review not clean" and stop.
       Otherwise produce the Gherkin test cases and Playwright test outline for the story, with traceability to its acceptance criteria.
       Output text only. Do not write to Jira, Confluence or Git.
     next:
@@ -41,7 +43,8 @@ states:
   - id: plan-deploy
     assistant_id: deploy-assistant
     task: |
-      If the review step ended with "VERDICT: CHANGES_REQUESTED", reply only "SKIPPED: changes requested" and stop.
+      AUTOMATED RUN.
+      If the review step did not end with "VERDICT: CLEAN", reply only "SKIPPED: review not clean" and stop.
       Otherwise describe the build artefact, the local Windows deployment steps, smoke checks and rollback for this change.
       Output text only. You cannot run anything.
     next:
@@ -50,7 +53,8 @@ states:
   - id: write-docs
     assistant_id: docs-assistant
     task: |
-      If the review step ended with "VERDICT: CHANGES_REQUESTED", reply only "SKIPPED: changes requested" and stop.
+      AUTOMATED RUN.
+      If the review step did not end with "VERDICT: CLEAN", reply only "SKIPPED: review not clean" and stop.
       Otherwise draft the README and FRD updates for this change from the approved documents. Document only what exists.
       Output text only. Do not write to Confluence in this run.
     next:

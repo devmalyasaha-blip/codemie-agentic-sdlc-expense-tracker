@@ -6,8 +6,10 @@ Everything that belongs to the CodeMie platform side of the pipeline. Project: `
 |---|---|
 | `workflows/plan-to-brief.yaml` | Workflow `expense-tracker-plan-to-brief` (id `a905d02e-2391-49ea-9c49-4a30af373965`): requirements, plan, design, dev brief. |
 | `workflows/review-and-release.yaml` | Workflow `expense-tracker-review-and-release`: code review, tests, deploy plan, docs. Stops after the review unless the verdict is CLEAN. |
-| `scripts/run-assistant.sh` | Call one assistant by name (`codemie sdk assistants chat`). |
-| `scripts/run-pipeline.sh` | Call a workflow's assistants in order from the shell, feeding each the previous reply. |
+| `scripts/run-assistant.sh` | Call one assistant by name (`codemie sdk assistants chat`). Sends `AUTOMATED RUN` first unless `--interactive`. |
+| `scripts/run-pipeline.sh` | Call a workflow's assistants in order from the shell. Each step gets the input plus all earlier replies. `--from <step> --approved <file>` skips approved steps. |
+| `scripts/make-input.sh` | Build the input file for a stage: story, project rules, repo file list, extra files, optional diff and results; `open-pr KEY=VALUE` builds the PR request. |
+| `context/project-rules.md` | The project rules block that `make-input.sh` adds to every input. |
 | `workflows/open-pr.yaml` | Workflow `expense-tracker-open-pr`: the PR assistant drafts (web UI: opens) the single PR after Gate 3. Create it on the platform with the command in the YAML header, then add its ID here. |
 | `sdlc-flow.md` | The story-to-PR flow with 3 human gates. |
 
@@ -31,13 +33,17 @@ If an assistant is recreated, update its ID in `scripts/run-assistant.sh` and th
 
 ## Usage
 ```bash
-# one assistant: bash .codemie/scripts/run-assistant.sh <assistant> <input-file> [stage] [task-id]
-bash .codemie/scripts/run-assistant.sh requirements drafts/in/story.md requirements
+# build the input, then call one assistant
+in=$(bash .codemie/scripts/make-input.sh requirements drafts/stories/KAN-3.md)
+bash .codemie/scripts/run-assistant.sh requirements "$in" requirements
 
-# a whole workflow, step by step
-bash .codemie/scripts/run-pipeline.sh plan-to-brief drafts/in/story.md
-bash .codemie/scripts/run-pipeline.sh review-and-release drafts/in/review-input.md
-bash .codemie/scripts/run-pipeline.sh open-pr drafts/in/pr-input.md   # drafts title/body; gh pr create opens it
+# a whole workflow; after Gate 1 start at planning with the approved requirements
+bash .codemie/scripts/run-pipeline.sh plan-to-brief "$in" --from planning --approved drafts/requirements/approved.md
+bash .codemie/scripts/run-pipeline.sh review-and-release "$in"
+
+# PR draft after Gate 3 (gh pr create opens it)
+in=$(bash .codemie/scripts/make-input.sh open-pr BRANCH=story/KAN-3-x TITLE="KAN-3: x" JIRA=KAN-3 SUMMARY="..." NPM_TEST="96 passed, 0 failed" E2E="9 passed, 0 failed" REVIEW_FILE=drafts/review-and-release/code-review-<task>.md HUMAN_APPROVED_PR=YES)
+bash .codemie/scripts/run-pipeline.sh open-pr "$in"
 ```
 Each step's full reply is saved under `drafts/<flow>/`; only a one-line status is printed. `run-pipeline.sh` exits 3 when the review verdict is not CLEAN.
 

@@ -20,6 +20,7 @@ states:
   - id: create-requirements
     assistant_id: requirements-assistant
     task: |
+      AUTOMATED RUN.
       Draft the epics and user stories for the story given in the input, as Markdown with acceptance criteria.
       Output the final draft in this reply. Do not wait for approval and do not write to Git or any tracker in this run.
     next:
@@ -28,6 +29,7 @@ states:
   - id: create-plan
     assistant_id: planning-assistant
     task: |
+      AUTOMATED RUN.
       Using the requirements from the previous step, produce the implementation plan with phases and the tech stack.
       Output the plan in this reply. Do not wait for approval and do not commit anything.
     next:
@@ -36,6 +38,7 @@ states:
   - id: create-design
     assistant_id: design-assistant
     task: |
+      AUTOMATED RUN.
       Using the requirements and plan, produce the architecture, HLD, LLD and wireframes.
       Output them in this reply. Do not wait for approval and do not commit anything.
     next:
@@ -44,6 +47,7 @@ states:
   - id: create-dev-brief
     assistant_id: dev-brief-assistant
     task: |
+      AUTOMATED RUN.
       Using the plan and design, produce the phased development brief with commit messages and acceptance checks.
       Output it in this reply.
     next:

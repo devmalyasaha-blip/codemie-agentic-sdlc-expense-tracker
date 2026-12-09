@@ -1,18 +1,23 @@
 #!/usr/bin/env bash
 # Call one CodeMie assistant from the shell (CodeMie workflows cannot be run from the CLI).
 #
-#   bash .codemie/scripts/run-assistant.sh <assistant> <input-file> [stage] [task-id]
+#   bash .codemie/scripts/run-assistant.sh [--interactive] <assistant> <input-file> [stage] [task-id]
 #
-#   assistant : gap-analysis|requirements|planning|design|dev-brief|code-review|pr|test|deploy|docs
-#   input-file: file whose contents are sent as the message
-#   stage     : output folder name under drafts/ (default: the assistant name)
-#   task-id   : suffix for the output file (default: timestamp)
+#   --interactive: send the file as it is. Without it, the message starts with "AUTOMATED RUN",
+#                  so the assistant asks no questions and prints no approval line.
+#   assistant    : gap-analysis|requirements|planning|design|dev-brief|code-review|pr|test|deploy|docs
+#   input-file   : file whose contents are sent as the message (see make-input.sh)
+#   stage        : output folder name under drafts/ (default: the assistant name)
+#   task-id      : suffix for the output file (default: timestamp)
 #
 # Prints one status line ("OK ... output=<path>" or "FAILED ...") so the caller's context stays small.
 # Needs: bash, the `codemie` CLI (logged in). Works on Linux, macOS and Git Bash on Windows.
 set -u
 
-usage() { echo "usage: $0 <assistant> <input-file> [stage] [task-id]" >&2; exit 2; }
+usage() { echo "usage: $0 [--interactive] <assistant> <input-file> [stage] [task-id]" >&2; exit 2; }
+
+interactive=0
+if [ "${1:-}" = "--interactive" ]; then interactive=1; shift; fi
 [ $# -ge 2 ] || usage
 
 assistant=$1
@@ -41,8 +46,15 @@ out_dir="drafts/$stage"
 out_file="$out_dir/$assistant-$task_id.md"
 mkdir -p "$out_dir"
 
-# 'sdk assistants chat' is stateless and works with any assistant ID.
 message=$(cat "$input")
+if [ "$interactive" -eq 0 ]; then
+  case "$message" in
+    "AUTOMATED RUN"*) ;;
+    *) message=$(printf 'AUTOMATED RUN\n\n%s' "$message") ;;
+  esac
+fi
+
+# 'sdk assistants chat' is stateless and works with any assistant ID.
 if ! result=$(codemie sdk assistants chat "$id" "$message" --timeout 600); then
   echo "FAILED assistant=$assistant (codemie exited non-zero)"
   exit 1

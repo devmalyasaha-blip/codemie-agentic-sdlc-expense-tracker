@@ -4,8 +4,9 @@
 # Run:    from the CodeMie web UI (its GitHub tool needs a human approval click, so the CLI cannot create the PR),
 #         or from the shell to only DRAFT the title and body (Claude then runs `gh pr create`):
 #           bash .codemie/scripts/run-pipeline.sh open-pr <inputFile>
-# INPUT (written by Claude Code): branch, base (main), story keys (Jira KAN-n and local id), npm test and E2E summaries,
-#         review verdict (must be CLEAN), changed file list, Confluence page links.
+# INPUT (written by Claude Code with: bash .codemie/scripts/make-input.sh open-pr KEY=VALUE ...):
+#         MODE, BASE, BRANCH, TITLE, JIRA, SUMMARY, NPM_TEST, E2E, REVIEW_VERDICT, HUMAN_APPROVED_PR (+ optional TASKS, LINKS, BODY).
+#         The pr assistant replies BLOCKED: <reason> when a line is missing or a gate is not met.
 enable_summarization_node: true
 recursion_limit: 50
 
@@ -17,6 +18,7 @@ states:
   - id: open-pr
     assistant_id: pr-assistant
     task: |
+      AUTOMATED RUN.
       If the input does not contain "VERDICT: CLEAN", or has no passing npm test result, reply only
       "BLOCKED: <reason>" and stop. Do not open a pull request.
       Otherwise prepare ONE pull request into main from the given branch (PHASE: ALL): title "<ID>: <title>",
