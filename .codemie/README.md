@@ -9,7 +9,9 @@ Everything that belongs to the CodeMie platform side of the pipeline. Project: `
 | `scripts/run-assistant.sh` | Call one assistant by name (`codemie sdk assistants chat`). Sends `AUTOMATED RUN` first unless `--interactive`. |
 | `scripts/run-pipeline.sh` | Call a workflow's assistants in order from the shell. Each step gets the input plus all earlier replies. `--from <step> --approved <file>` skips approved steps. |
 | `scripts/make-input.sh` | Build the input file for a stage: story, project rules, repo file list, extra files, optional diff and results; `open-pr KEY=VALUE` builds the PR request. |
-| `context/project-rules.md` | The project rules block that `make-input.sh` adds to every input. |
+| `assistants.conf` | The registry of the 10 assistants (tab separated): key, platform ID, desired model and toolkits, and markers that detect a truncated or stale prompt. The prompts themselves live only on the platform. |
+| `scripts/check-assistants.sh` | Compares the live assistants with `assistants.conf` (model, toolkits, prompt markers) and the YAML IDs. Run it after editing an assistant in the CodeMie UI. Pure bash. |
+| `rules/project-rules.md` | The project rules block that `make-input.sh` adds to every input. |
 | `workflows/open-pr.yaml` | Workflow `expense-tracker-open-pr`: the PR assistant drafts (web UI: opens) the single PR after Gate 3. Create it on the platform with the command in the YAML header, then add its ID here. |
 | `sdlc-flow.md` | The story-to-PR flow with 3 human gates. |
 
@@ -29,7 +31,7 @@ The scripts are plain bash: they run on Linux, macOS and Git Bash on Windows. Th
 | deploy | dbeab9c7-8f3b-4aab-b9a0-e78d806941f6 |
 | docs | 426938d5-4d19-4381-aebd-f728e32245ce |
 
-If an assistant is recreated, update its ID in `scripts/run-assistant.sh` and the two YAML files.
+If an assistant is recreated, update its row in `assistants.conf` and the `assistant_id` lines in the three YAML files; `check-assistants.sh` flags any YAML ID that is not in the registry.
 
 ## Usage
 ```bash

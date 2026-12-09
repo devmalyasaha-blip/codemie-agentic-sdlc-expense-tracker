@@ -78,7 +78,7 @@ done
   printf '## Story\n\n'
   cat "$story"
   printf '\n\n'
-  cat .codemie/context/project-rules.md
+  cat .codemie/rules/project-rules.md
   printf '\n## Repo files (git ls-files)\n\n'
   git ls-files src public test e2e scripts package.json | sed 's/^/- /'
 
