@@ -39,7 +39,7 @@ If any are missing, stop and ask the user to provide them.
 - Never commit secrets, .env files, node_modules/, *.tmp, or the real data file under data/.
 
 ## Agentic pipeline
-Follow `.codemie/sdlc-flow.md` for all work (story to PR, with 3 human gates). 
+Follow `.codemie/sdlc-flow.md` for all work (story to PR, with 3 human gates).
 - Jira project `KAN`, Confluence space `EXPTRK`, via the Atlassian MCP (`.mcp.json`). Source control is GitHub through `gh`.
 - Human gates: (1) requirements, (2) plan and design (Confluence is published only after this), (3) final acceptance and open the PR, with a change loop back to development. The human merges.
 - CodeMie workflows cannot be run from the CLI, so the bash scripts `.codemie/scripts/run-assistant.sh` (one assistant) and `.codemie/scripts/run-pipeline.sh` (a whole workflow: `plan-to-brief`, `review-and-release`, `open-pr`) call the same assistants in order. Workflow definitions are in `.codemie/workflows/`.

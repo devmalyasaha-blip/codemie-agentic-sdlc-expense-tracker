@@ -43,7 +43,7 @@ powershell -ExecutionPolicy Bypass -File scripts/deploy-local.ps1
 powershell -ExecutionPolicy Bypass -File scripts/stop-local.ps1
 ```
 
-The deploy copies the build into `C:\expense-tracker-local\releases\<timestamp>`, keeps your data in `C:\expense-tracker-local\data` (never overwritten), starts the app and runs smoke checks. To roll back, pass `-Release <older folder name>`. Details: [Deployment Notes](https://epam-team-m5vvdlaq.atlassian.net/wiki/spaces/EXPTRK/pages/2195457/Expense+Tracker+Deployment+Notes). Other documents: see **Documentation** below.
+The deploy copies the build into `C:\expense-tracker-local\releases\<timestamp>`, keeps your data in `C:\expense-tracker-local\data` (never overwritten), starts the app and runs smoke checks. To roll back, pass `-Release <older folder name>`. Details: Deployment Notes. Other documents: see **Documentation** below.
 
 ## Features
 
@@ -105,17 +105,17 @@ e2e/         Playwright specs and config
 Multi-user, authentication, multiple currencies, bank sync, receipts, mobile apps, edit, delete, export and charts.
 
 ## Documentation
-Stories live in Jira project `KAN`. Approved documents live in Confluence space `EXPTRK`; the repo keeps no copy.
+Stories live in Jira project `KAN`. Approved documents live in Confluence space `EXPTRK` under the page titles below; the repo keeps no copy and no site address.
 
-| Document | Page |
+| Document | Confluence page title |
 |---|---|
-| FRD | [Expense Tracker FRD](https://epam-team-m5vvdlaq.atlassian.net/wiki/spaces/EXPTRK/pages/2129921/Expense+Tracker+FRD) |
-| Gap analysis | [Expense Tracker Gap Analysis](https://epam-team-m5vvdlaq.atlassian.net/wiki/spaces/EXPTRK/pages/2359297/Expense+Tracker+Gap+Analysis) |
-| Implementation plan | [Expense Tracker Implementation Plan](https://epam-team-m5vvdlaq.atlassian.net/wiki/spaces/EXPTRK/pages/2228225/Expense+Tracker+Implementation+Plan) |
-| Dev brief | [Expense Tracker Dev Brief](https://epam-team-m5vvdlaq.atlassian.net/wiki/spaces/EXPTRK/pages/2424833/Expense+Tracker+Dev+Brief) |
-| Architecture | [Expense Tracker Architecture](https://epam-team-m5vvdlaq.atlassian.net/wiki/spaces/EXPTRK/pages/2162689/Expense+Tracker+Architecture) |
-| HLD | [Expense Tracker HLD](https://epam-team-m5vvdlaq.atlassian.net/wiki/spaces/EXPTRK/pages/2260993/Expense+Tracker+HLD) |
-| LLD | [Expense Tracker LLD](https://epam-team-m5vvdlaq.atlassian.net/wiki/spaces/EXPTRK/pages/2392065/Expense+Tracker+LLD) |
-| Wireframes | [Expense Tracker Wireframes](https://epam-team-m5vvdlaq.atlassian.net/wiki/spaces/EXPTRK/pages/2326529/Expense+Tracker+Wireframes) |
-| Test report | [Expense Tracker Test Report](https://epam-team-m5vvdlaq.atlassian.net/wiki/spaces/EXPTRK/pages/2293761/Expense+Tracker+Test+Report) |
-| Deployment notes | [Expense Tracker Deployment Notes](https://epam-team-m5vvdlaq.atlassian.net/wiki/spaces/EXPTRK/pages/2195457/Expense+Tracker+Deployment+Notes) |
+| FRD | Expense Tracker FRD |
+| Gap analysis | Expense Tracker Gap Analysis |
+| Implementation plan | Expense Tracker Implementation Plan |
+| Dev brief | Expense Tracker Dev Brief |
+| Architecture | Expense Tracker Architecture |
+| HLD | Expense Tracker HLD |
+| LLD | Expense Tracker LLD |
+| Wireframes | Expense Tracker Wireframes |
+| Test report | Expense Tracker Test Report |
+| Deployment notes | Expense Tracker Deployment Notes |

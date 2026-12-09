@@ -56,12 +56,12 @@ while IFS=$'\t' read -r key f2 f3 f4 f5 f6 f7; do
   else
     printf '%-13s OK     %s, %s, prompt %s chars\n' "$key" "$model" "${tools:-no toolkit}" "${#prompt}"
   fi
-done < <(tr -d '' < "$conf" | grep -v '^[[:space:]]*$')
+done < <(tr -d '\r' < "$conf" | grep -v '^[[:space:]]*$')
 
 [ "$markers" -eq 1 ] && exit 0
 
 # every assistant_id in the workflow YAML must be a registered assistant
-known=$(tr -d '' < "$conf" | grep -v '^#' | cut -f2)
+known=$(tr -d '\r' < "$conf" | grep -v '^#' | cut -f2)
 for f in .codemie/workflows/*.yaml; do
   for id in $(grep -o 'assistant_id: *[0-9a-f-]\{36\}' "$f" | sed -E 's/.*: *//'); do
     printf '%s\n' "$known" | grep -q "^$id$" || { echo "workflow $(basename "$f"): assistant_id $id is not in assistants.conf"; problems=$((problems+1)); }

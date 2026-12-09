@@ -15,7 +15,7 @@ Everything that belongs to the CodeMie platform side of the pipeline. Project: `
 | `workflows/open-pr.yaml` | Workflow `expense-tracker-open-pr`: the PR assistant drafts (web UI: opens) the single PR after Gate 3. Create it on the platform with the command in the YAML header, then add its ID here. |
 | `sdlc-flow.md` | The story-to-PR flow with 3 human gates. |
 
-The scripts are plain bash: they run on Linux, macOS and Git Bash on Windows. The only requirement is the `codemie` CLI on PATH and logged in.
+The scripts need bash 4 or newer (macOS ships 3.2: `brew install bash`) plus awk, sed and grep. The scripts are plain bash: they run on Linux, macOS and Git Bash on Windows. The only requirement is the `codemie` CLI on PATH and logged in.
 
 ## Assistants
 | Name | ID |
