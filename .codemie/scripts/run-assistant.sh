@@ -25,7 +25,7 @@ input=$2
 stage=${3:-$assistant}
 task_id=${4:-$(date +%Y%m%d-%H%M%S)}
 
-id=$(awk -F'	' -v k="$assistant" '$1==k && $1!~/^#/ {print $2}' .codemie/assistants.conf)
+id=$(awk -F'	' -v k="$assistant" '$1==k && $1!~/^#/ {print $2}' .codemie/assistants.conf | tr -d '')
 if [ -z "$id" ]; then
   echo "unknown assistant: $assistant" >&2; usage
 fi
