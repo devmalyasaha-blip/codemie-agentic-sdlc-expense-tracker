@@ -1,0 +1,28 @@
+# CodeMie workflow C: open the pull request. Run it only AFTER Gate 3 (final human approval).
+# One node: the PR assistant (ID 9c2080dd-a0fd-4d68-be53-eba8142e1e48).
+# Create: codemie sdk workflows create --data '{"name":"expense-tracker-open-pr","project":"<codemie-project>","mode":"Sequential","shared":false}' --config .codemie/workflows/open-pr.yaml
+# Run:    from the CodeMie web UI (its GitHub tool needs a human approval click, so the CLI cannot create the PR),
+#         or from the shell to only DRAFT the title and body (Claude then runs `gh pr create`):
+#           bash .codemie/scripts/run-pipeline.sh open-pr <inputFile>
+# INPUT (written by Claude Code with: bash .codemie/scripts/make-input.sh open-pr KEY=VALUE ...):
+#         MODE, BASE, BRANCH, TITLE, JIRA, SUMMARY, NPM_TEST, E2E, REVIEW_VERDICT, HUMAN_APPROVED_PR (+ optional TASKS, LINKS, BODY).
+#         The pr assistant replies BLOCKED: <reason> when a line is missing or a gate is not met.
+enable_summarization_node: true
+recursion_limit: 50
+
+assistants:
+  - id: pr-assistant
+    assistant_id: 9c2080dd-a0fd-4d68-be53-eba8142e1e48
+
+states:
+  - id: open-pr
+    assistant_id: pr-assistant
+    task: |
+      AUTOMATED RUN.
+      If the input does not contain "VERDICT: CLEAN", or has no passing npm test result, reply only
+      "BLOCKED: <reason>" and stop. Do not open a pull request.
+      Otherwise prepare ONE pull request into main from the given branch (PHASE: ALL): title "<ID>: <title>",
+      a body with the story keys, what changed, test and E2E results, review verdict and Confluence links.
+      Never merge. Never push to main. The human merges with a normal merge commit.
+    next:
+      state_id: end

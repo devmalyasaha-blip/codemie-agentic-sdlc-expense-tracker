@@ -1,6 +1,6 @@
 "use strict";
 
-// P5-T2: EXP-S3 end to end (plus the B-3 corrupt-file banner).
+// P5-T2: validation (per-field errors) end to end (plus the B-3 corrupt-file banner).
 
 const fs = require("node:fs");
 const { test, expect } = require("@playwright/test");

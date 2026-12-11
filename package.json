@@ -10,7 +10,7 @@
     "start": "node src/server.js",
     "test": "node --test",
     "test:e2e": "playwright test -c e2e/playwright.config.js",
-    "build": "node scripts/build/build.js"
+    "build": "node scripts/build.js"
   },
   "dependencies": {
     "express": "^5"

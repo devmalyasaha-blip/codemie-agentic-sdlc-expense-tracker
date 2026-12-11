@@ -1,0 +1,10 @@
+#!/bin/sh
+# Refuse pushes to main/master and require passing tests.
+while read local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main|refs/heads/master)
+      echo "pre-push: pushing to main/master is not allowed. Open a PR." >&2; exit 1;;
+  esac
+done
+npm test || { echo "pre-push: npm test failed." >&2; exit 1; }
+exit 0

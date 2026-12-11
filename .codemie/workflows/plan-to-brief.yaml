@@ -1,0 +1,54 @@
+# CodeMie workflow: requirements -> planning -> design -> dev brief.
+# Nodes reference the existing CodeMie assistants by ID (no duplicated prompts).
+# Create:  codemie sdk workflows create --data '{"name":"expense-tracker-plan-to-brief","project":"<codemie-project>","mode":"Sequential","shared":false}' --config .codemie/workflows/plan-to-brief.yaml  (file path works; inline YAML failed with ENOENT)
+# The CLI cannot run workflows: start it from the CodeMie web UI, or from the shell run the same assistants in the same order:
+#   bash .codemie/scripts/run-pipeline.sh plan-to-brief <inputFile>
+enable_summarization_node: true
+recursion_limit: 50
+
+assistants:
+  - id: requirements-assistant
+    assistant_id: 3a4d4930-8bbe-45eb-abce-fdbc098415a3
+  - id: planning-assistant
+    assistant_id: 15e53f0b-0b44-481e-988e-be0a9a39bda6
+  - id: design-assistant
+    assistant_id: e95b7557-6128-4c78-860a-28dc2afaae4d
+  - id: dev-brief-assistant
+    assistant_id: 3557ea9b-4bdf-42ae-b9f6-936bbc951390
+
+states:
+  - id: create-requirements
+    assistant_id: requirements-assistant
+    task: |
+      AUTOMATED RUN.
+      Draft the epics and user stories for the story given in the input, as Markdown with acceptance criteria.
+      Output the final draft in this reply. Do not wait for approval and do not write to Git or any tracker in this run.
+    next:
+      state_id: create-plan
+
+  - id: create-plan
+    assistant_id: planning-assistant
+    task: |
+      AUTOMATED RUN.
+      Using the requirements from the previous step, produce the implementation plan with phases and the tech stack.
+      Output the plan in this reply. Do not wait for approval and do not commit anything.
+    next:
+      state_id: create-design
+
+  - id: create-design
+    assistant_id: design-assistant
+    task: |
+      AUTOMATED RUN.
+      Using the requirements and plan, produce the architecture, HLD, LLD and wireframes.
+      Output them in this reply. Do not wait for approval and do not commit anything.
+    next:
+      state_id: create-dev-brief
+
+  - id: create-dev-brief
+    assistant_id: dev-brief-assistant
+    task: |
+      AUTOMATED RUN.
+      Using the plan and design, produce the phased development brief with commit messages and acceptance checks.
+      Output it in this reply.
+    next:
+      state_id: end

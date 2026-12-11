@@ -1,23 +1,23 @@
-# local tooling
-.codemie/
-.claude/
-drafts/
+# dependencies and build output
+node_modules/
+dist/
 
 # app runtime (the real data file is never committed)
-node_modules/
 data/*
 !data/.gitkeep
 *.tmp
 .env
-npm-debug.log*
 
-# Playwright output
+# test output
 test-results/
 playwright-report/
 blob-report/
-.cache/
 
-# OS
+# local tooling and scratch
+.codemie/codemie-cli.config.json
+.claude/settings.local.json
+drafts/
+.cache/
+npm-debug.log*
 .DS_Store
 Thumbs.db
-dist/
